@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Abhimmanyu Kaushik — Creative Technologist and AI Innovation Lead working across visual design, motion and AI-native creative workflows.">
+<meta name="theme-color" content="#0D0D10">
+<title>Abhimmanyu Kaushik — Creative Technologist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0D0D10;
+    --surface:#16161B;
+    --surface-2:#1D1D24;
+    --text:#F5F3EF;
+    --muted:#8A8890;
+    --violet:#7C3AED;
+    --orange:#FF6B35;
+    --line:rgba(245,243,239,.09);
+    --line-strong:rgba(245,243,239,.16);
+    --pad:clamp(22px,6vw,92px);
+    --radius:28px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;background:var(--bg)}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    cursor:auto;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit}
+  ::selection{background:var(--violet);color:var(--text)}
+  .skip-link{position:fixed;z-index:10000;top:12px;left:12px;padding:11px 15px;border-radius:999px;background:var(--text);color:var(--bg);transform:translateY(-160%);transition:transform .2s ease}
+  .skip-link:focus{transform:none}
+
+  .noise{
+    position:fixed; inset:0; pointer-events:none; opacity:.035; z-index:20;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* cursor */
+  #cursor-dot,#cursor-ring{position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+  #cursor-dot{width:8px;height:8px;border-radius:50%;background:var(--text)}
+  #cursor-ring{width:36px;height:36px;border-radius:50%;border:1px solid rgba(245,243,239,.38);transition:width .22s ease,height .22s ease,border-color .22s ease,background .22s ease}
+  body.cursor-hover #cursor-ring{width:54px;height:54px;border-color:rgba(245,243,239,.7);background:rgba(245,243,239,.05)}
+
+  /* nav */
+  .nav{
+    position:fixed;z-index:50;top:22px;left:var(--pad);right:var(--pad);
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    mix-blend-mode:difference;
+  }
+  .nav-brand,.nav-links a{font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+  .nav-brand{font-weight:700}
+  .nav-links{display:flex;gap:22px}
+  .nav-links a{color:rgba(245,243,239,.72);transition:color .2s ease}
+  .nav-links a:hover,.nav-links a:focus-visible{color:var(--text)}
+
+  /* hero */
+  .hero{
+    position:relative; min-height:100svh; display:flex; flex-direction:column; justify-content:center;
+    padding:100px var(--pad) 70px; overflow:hidden; border-bottom:1px solid var(--line);
+  }
+  #blob-canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%}
+  .hero-content{position:relative;z-index:3;max-width:1180px}
+  .eyebrow{font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:2rem;display:flex;align-items:center;gap:.75rem}
+  .eyebrow::before{content:"";width:28px;height:1px;background:linear-gradient(90deg,var(--violet),var(--orange))}
+  .hero h1{font-size:clamp(3.1rem,7.5vw,7.4rem);font-weight:800;line-height:.94;letter-spacing:-.045em;max-width:1200px}
+  .hero h1 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;background:linear-gradient(100deg,var(--violet),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-sub{margin-top:2.2rem;max-width:700px;font-size:clamp(1rem,1.6vw,1.25rem);line-height:1.62;color:var(--muted)}
+  .hero-meta{position:absolute;z-index:4;left:var(--pad);right:var(--pad);bottom:32px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+  .role-chip{display:inline-flex;gap:9px;align-items:center;padding:10px 14px;border:1px solid var(--line-strong);border-radius:999px;background:rgba(13,13,16,.3);backdrop-filter:blur(14px);font-size:12px;color:var(--muted)}
+  .role-chip strong{color:var(--text);font-weight:600}
+  .scroll-cue{font-size:.74rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.6rem}
+  .scroll-line{width:1px;height:40px;background:var(--muted);position:relative;overflow:hidden}
+  .scroll-line::after{content:"";position:absolute;top:-100%;left:0;width:100%;height:100%;background:linear-gradient(180deg,var(--violet),var(--orange));animation:scrollDrop 1.8s ease-in-out infinite}
+  @keyframes scrollDrop{0%{top:-100%}100%{top:100%}}
+
+  /* manifesto */
+  .manifesto{position:relative;z-index:3;padding:15vh var(--pad);background:var(--bg);border-bottom:1px solid var(--line)}
+  .manifesto-inner{max-width:1120px}
+  .manifesto p{font-size:clamp(1.55rem,3.5vw,3.25rem);font-weight:500;line-height:1.3;letter-spacing:-.025em}
+  .reveal-word{display:inline-block;opacity:.12;transition:opacity .36s ease,filter .36s ease;filter:blur(1px)}
+  .reveal-word.on{opacity:1;filter:blur(0)}
+  .manifesto .dim{color:var(--muted)}
+
+  /* common sections */
+  .section{position:relative;z-index:3;padding:130px var(--pad);border-bottom:1px solid var(--line)}
+  .section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,520px);gap:56px;align-items:end;margin-bottom:72px}
+  .section-num{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .section h2{font-size:clamp(3rem,6vw,6.2rem);line-height:.93;letter-spacing:-.055em;font-weight:800}
+  .section h2 em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;color:var(--muted)}
+  .section-intro{font-size:clamp(1rem,1.5vw,1.22rem);line-height:1.65;color:var(--muted)}
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .reveal.on{opacity:1;transform:none}
+
+  /* qualifications */
+  #qualifications{background:linear-gradient(180deg,var(--bg),#101014 100%)}
+  .learning-stage{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:stretch}
+  .education{display:grid;gap:14px}
+  .edu-card{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--surface);padding:24px;border-radius:22px;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s ease}
+  .edu-card::before{content:"";position:absolute;inset:-1px;background:radial-gradient(280px circle at var(--x,50%) var(--y,50%),rgba(124,58,237,.16),transparent 45%);opacity:0;transition:opacity .25s ease;pointer-events:none}
+  .edu-card:hover::before{opacity:1}
+  .edu-card:hover{transform:translateY(-4px);border-color:rgba(245,243,239,.2)}
+  .edu-date{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .edu-card h3{font-size:clamp(1.35rem,2vw,1.8rem);letter-spacing:-.03em;margin:9px 0 8px;position:relative}
+  .edu-card p{color:var(--muted);line-height:1.55;position:relative}
+  .tool-lab{position:relative;min-height:500px;border-radius:28px;border:1px solid var(--line);background:var(--surface);overflow:hidden;padding:28px}
+  .tool-lab::before{content:"";position:absolute;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(124,58,237,.12),rgba(255,107,53,.06) 48%,transparent 70%);right:-140px;top:-150px;filter:blur(8px)}
+  .tool-lab h3{position:relative;font-size:1.35rem;letter-spacing:-.02em}
+  .tool-lab p{position:relative;color:var(--muted);font-size:.9rem;line-height:1.5;max-width:480px;margin-top:8px}
+  .tool-orbit{position:relative;height:390px;margin-top:10px}
+  .tool-node{position:absolute;display:grid;place-items:center;text-align:center;padding:14px 18px;min-width:120px;min-height:70px;border:1px solid var(--line-strong);border-radius:999px;background:rgba(22,22,27,.78);backdrop-filter:blur(12px);font-size:.82rem;line-height:1.25;transition:transform .3s ease,border-color .3s ease,background .3s ease}
+  .tool-node:hover{transform:scale(1.06) rotate(-1deg);border-color:rgba(245,243,239,.34);background:rgba(29,29,36,.95)}
+  .tool-node small{display:block;color:var(--muted);margin-top:3px;font-size:.7rem}
+  .tool-node:nth-child(1){left:7%;top:15%}.tool-node:nth-child(2){right:10%;top:10%}.tool-node:nth-child(3){left:34%;top:34%}.tool-node:nth-child(4){left:3%;bottom:12%}.tool-node:nth-child(5){right:7%;bottom:16%}.tool-node:nth-child(6){left:38%;bottom:2%}
+  .orbit-line{position:absolute;inset:50% auto auto 50%;width:74%;height:74%;transform:translate(-50%,-50%);border:1px dashed rgba(245,243,239,.08);border-radius:50%}
+
+  /* experience */
+  #experience{background:#0F0F13}
+  .timeline{border-top:1px solid var(--line)}
+  .job{display:grid;grid-template-columns:210px minmax(0,1fr) 46px;gap:28px;padding:30px 0;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+  .job::before{content:"";position:absolute;left:0;bottom:-1px;width:0;height:1px;background:linear-gradient(90deg,var(--violet),var(--orange));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+  .job:hover::before,.job.open::before{width:100%}
+  .job-date{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);padding-top:5px}
+  .job-main h3{font-size:clamp(1.6rem,3vw,2.6rem);letter-spacing:-.04em}
+  .job-role{margin-top:5px;color:var(--muted);font-size:.95rem}
+  .job.current .job-role{color:var(--text)}
+  .job-details{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1)}
+  .job-details>div{overflow:hidden}
+  .job.open .job-details{grid-template-rows:1fr}
+  .job-details p,.job-details ul{padding-top:16px;color:var(--muted);line-height:1.65;max-width:800px}
+  .job-details ul{padding-left:18px}
+  .job-toggle{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;background:transparent;transition:transform .35s ease,background .35s ease,border-color .35s ease;cursor:none}
+  .job.open .job-toggle{transform:rotate(45deg);background:var(--surface-2);border-color:rgba(245,243,239,.3)}
+  .current-badge{display:inline-flex;align-items:center;gap:7px;margin-left:10px;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);vertical-align:middle}
+  .current-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 5px rgba(255,107,53,.09)}
+
+  /* work */
+  #work{padding:0;background:var(--bg);overflow:clip}
+  .work-intro{padding:130px var(--pad) 60px}
+  .work-shell{height:320vh;position:relative}
+  .work-sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;overflow:hidden}
+  .work-track{display:flex;gap:22px;padding-left:var(--pad);padding-right:var(--pad);will-change:transform}
+  .project{width:min(76vw,980px);min-width:min(76vw,980px);height:68vh;border-radius:30px;overflow:hidden;position:relative;border:1px solid var(--line-strong);background:var(--surface)}
+  .project.video-project{width:clamp(420px,calc(68vh * var(--media-aspect,1.25)),980px);min-width:clamp(420px,calc(68vh * var(--media-aspect,1.25)),980px)}
+  .project.static-project.is-media-slide{width:clamp(420px,calc(68vh * var(--media-aspect,1.25)),980px);min-width:clamp(420px,calc(68vh * var(--media-aspect,1.25)),980px)}
+  .project::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(13,13,16,.54),rgba(13,13,16,.04) 42%,rgba(13,13,16,.9) 100%);transition:opacity .3s ease}
+  .project-visual{position:absolute;inset:0;overflow:hidden}
+  .project-gallery,.project-slide{position:absolute;inset:0}
+  .project-slide{opacity:0;visibility:hidden;transition:opacity .45s ease;z-index:1}
+  .project-slide.active{opacity:1;visibility:visible}
+  .project-cover{overflow:hidden;background:radial-gradient(circle at 72% 22%,rgba(124,58,237,.42),transparent 34%),radial-gradient(circle at 18% 82%,rgba(255,107,53,.28),transparent 32%),linear-gradient(145deg,#171720,#0d0d12 72%)}
+  .project-cover::before{content:"";position:absolute;width:58%;aspect-ratio:1;right:-8%;top:-20%;border-radius:42% 58% 64% 36%/46% 34% 66% 54%;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(124,58,237,.12) 38%,rgba(255,107,53,.09));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 1px rgba(255,255,255,.34),inset 0 -20px 50px rgba(13,13,16,.22),0 28px 80px rgba(0,0,0,.3);filter:blur(.2px);animation:glassFloat 9s ease-in-out infinite alternate}
+  .project-cover::after{content:"";position:absolute;width:42%;aspect-ratio:1;left:-8%;bottom:-24%;border-radius:63% 37% 44% 56%/42% 58% 42% 58%;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,107,53,.12) 48%,rgba(124,58,237,.08));border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 24px 70px rgba(0,0,0,.24);animation:glassFloat 11s ease-in-out infinite alternate-reverse}
+  @keyframes glassFloat{to{transform:translate3d(-3%,4%,0) rotate(7deg)}}
+  .project-media{width:100%;height:100%;display:block;object-fit:cover;background:#08080a}
+  .video-project .project-media,.static-project .project-media{object-fit:contain}
+  .project-visual::before,.project-visual::after{content:"";position:absolute;border-radius:50%;filter:blur(5px)}
+  .project-visual::before{width:60%;aspect-ratio:1;background:radial-gradient(circle,rgba(124,58,237,.34),transparent 68%);right:-8%;top:-25%}
+  .project-visual::after{width:46%;aspect-ratio:1;background:radial-gradient(circle,rgba(255,107,53,.22),transparent 68%);left:-10%;bottom:-28%}
+  .project:nth-child(2) .project-visual::before{right:22%;top:5%;width:42%}.project:nth-child(2) .project-visual::after{left:45%;bottom:-24%;width:58%}
+  .project:nth-child(3) .project-visual::before{right:-16%;top:10%;width:70%}.project:nth-child(3) .project-visual::after{left:8%;bottom:-36%;width:52%}
+  .project-grid{position:absolute;inset:0;z-index:2;pointer-events:none;background-image:linear-gradient(rgba(245,243,239,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(245,243,239,.045) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.65),transparent 80%)}
+  .project-content{position:absolute;inset:0;padding:34px;display:flex;flex-direction:column;justify-content:space-between;z-index:3;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
+  .project:not(.is-media-slide) .project-content{inset:20px;padding:26px;border:1px solid rgba(255,255,255,.18);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.055) 48%,rgba(255,255,255,.025));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.06),0 24px 70px rgba(0,0,0,.24);backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%)}
+  .project:not(.is-media-slide) .project-content::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 20%,transparent 72%,rgba(255,255,255,.055));mask-image:linear-gradient(#000,transparent 42%)}
+  .project-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+  .project-index,.project-state{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .project-state{border:1px solid var(--line-strong);padding:8px 11px;border-radius:999px;background:rgba(13,13,16,.24);backdrop-filter:blur(10px)}
+  .project-bottom{max-width:690px}
+  .project h3{font-size:clamp(2.5rem,5.5vw,5.8rem);line-height:.92;letter-spacing:-.055em}
+  .project h3 em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic}
+  .project p{margin-top:14px;color:var(--muted);line-height:1.55;max-width:600px}
+  .gallery-controls{position:absolute;right:28px;bottom:28px;z-index:4;display:flex;gap:6px;padding:5px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(20,20,26,.46);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 12px 36px rgba(0,0,0,.22);backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%)}
+  .video-project .project-bottom{padding-bottom:42px}
+  .video-project.is-media-slide .gallery-controls{bottom:70px}
+  .gallery-button{width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);cursor:pointer;transition:transform .2s ease,background .2s ease}
+  .gallery-button:hover,.gallery-button:focus-visible{transform:scale(1.06);background:rgba(255,255,255,.17)}
+  .project.is-media-slide::after,.project.is-media-slide .project-grid{opacity:0}
+  .project.is-media-slide .project-content{opacity:0;visibility:hidden}
+  .work-note{padding:0 var(--pad) 120px;color:var(--muted);font-size:.88rem;line-height:1.6;max-width:760px}
+
+  /* contact */
+  #thank-you{min-height:100svh;display:flex;align-items:center;position:relative;overflow:hidden;background:var(--bg);padding:120px var(--pad)}
+  #thank-you::before{content:"";position:absolute;width:75vw;height:75vw;border-radius:50%;right:-22vw;top:-24vw;background:radial-gradient(circle,rgba(124,58,237,.26) 0%,rgba(255,107,53,.13) 38%,transparent 69%);filter:blur(4px)}
+  .contact-wrap{position:relative;z-index:3;width:100%}
+  .thanks-kicker{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+  .thankyou{font-size:clamp(4rem,10vw,10.5rem);line-height:.84;letter-spacing:-.072em;font-weight:800;max-width:1280px}
+  .thankyou em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;background:linear-gradient(100deg,var(--violet),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .contact-copy{margin-top:34px;max-width:680px;color:var(--muted);font-size:clamp(1rem,1.6vw,1.25rem);line-height:1.65}
+  .contact-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .contact-link{padding:13px 16px;border:1px solid var(--line-strong);border-radius:999px;background:rgba(22,22,27,.7);transition:transform .25s ease,border-color .25s ease,background .25s ease}
+  .contact-link:hover,.contact-link:focus-visible{transform:translateY(-3px);border-color:rgba(245,243,239,.3);background:var(--surface-2)}
+  .footer-note{margin-top:76px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(138,136,144,.78)}
+
+  :focus-visible{outline:2px solid var(--orange);outline-offset:5px}
+
+  @media(max-width:950px){
+    .section-head,.learning-stage{grid-template-columns:1fr}
+    .job{grid-template-columns:1fr 42px}
+    .job-date,.job-main{grid-column:1}
+    .job-toggle{grid-column:2;grid-row:1/3;align-self:center}
+    .tool-lab{min-height:520px}
+    .project{width:84vw;min-width:84vw}
+  }
+
+  @media (pointer:fine) and (prefers-reduced-motion:no-preference){
+    body{cursor:none}
+    .job-toggle{cursor:none}
+  }
+
+  @media(max-width:640px){
+    #cursor-dot,#cursor-ring{display:none}
+    .nav{left:20px;right:20px;top:18px}.nav-brand{display:none}.nav-links{width:100%;justify-content:space-between;gap:10px}.nav-links a{font-size:9px;letter-spacing:.11em}
+    .hero{padding:100px 20px 88px}.hero-meta{left:20px;right:20px;bottom:22px;align-items:flex-start;flex-direction:column-reverse}.scroll-cue{display:none}
+    .manifesto,.section,.work-intro,#thank-you{padding-left:20px;padding-right:20px}
+    .manifesto{padding-top:110px;padding-bottom:110px}.section{padding-top:96px;padding-bottom:96px}.section-head{margin-bottom:50px}
+    .tool-lab{min-height:600px;padding:22px}.tool-orbit{height:480px}.tool-node{min-width:104px;padding:12px 14px}.tool-node:nth-child(1){left:0;top:10%}.tool-node:nth-child(2){right:0;top:23%}.tool-node:nth-child(3){left:24%;top:40%}.tool-node:nth-child(4){left:0;bottom:24%}.tool-node:nth-child(5){right:0;bottom:11%}.tool-node:nth-child(6){left:25%;bottom:0}
+    .work-intro{padding-top:96px}.work-shell{height:auto}.work-sticky{position:relative;height:auto;overflow:visible}.work-track{width:100%;padding:0 20px;flex-direction:column;will-change:auto}.project,.project.video-project,.project.static-project.is-media-slide{width:100%;min-width:0;height:min(70svh,680px);border-radius:24px}.project.video-project,.project.static-project.is-media-slide{height:auto;min-height:420px;max-height:78svh;aspect-ratio:var(--media-aspect,.5625)}.project-content{padding:24px}.project:not(.is-media-slide) .project-content{inset:14px;padding:22px;border-radius:19px}.gallery-controls{right:16px;bottom:16px}.video-project.is-media-slide .gallery-controls{bottom:62px}.work-note{padding:44px 20px 96px}
+    .contact-links{flex-direction:column;align-items:flex-start}.contact-link{max-width:100%;overflow-wrap:anywhere}
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .reveal{opacity:1;transform:none}.reveal-word{opacity:1;filter:none}
+    #cursor-dot,#cursor-ring{display:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#experience">Skip to experience</a>
+<div class="noise" aria-hidden="true"></div>
+<div id="cursor-dot" aria-hidden="true"></div>
+<div id="cursor-ring" aria-hidden="true"></div>
+
+<nav class="nav" aria-label="Primary navigation">
+  <a class="nav-brand interactive" href="#top">Abhimmanyu Kaushik</a>
+  <div class="nav-links">
+    <a class="interactive" href="#experience">Experience</a>
+    <a class="interactive" href="#qualifications" aria-label="Education and qualifications">Education</a>
+    <a class="interactive" href="#work">Work</a>
+    <a class="interactive" href="#thank-you" aria-label="Thank you">Thanks</a>
+  </div>
+</nav>
+
+<main id="main-content">
+<header class="hero" id="top">
+  <canvas id="blob-canvas" aria-hidden="true"></canvas>
+  <div class="hero-content reveal">
+    <div class="eyebrow">Abhimmanyu Kaushik — Creative Technologist</div>
+    <h1>I turn creative direction<br>into <em>AI-native</em><br>experiences.</h1>
+    <p class="hero-sub">I combine visual design, motion and emerging AI tools to take ideas from concept to execution — with craft leading the technology, not the other way around.</p>
+  </div>
+  <div class="hero-meta">
+    <div class="role-chip"><span>Currently</span><strong>AI Innovation Lead</strong></div>
+    <div class="scroll-cue"><div class="scroll-line"></div>Scroll</div>
+  </div>
+</header>
+
+<div class="manifesto" aria-label="Point of view">
+  <div class="manifesto-inner">
+    <p id="manifesto-text">
+      <span class="reveal-word dim">Design</span>
+      <span class="reveal-word dim">gives</span>
+      <span class="reveal-word">the</span>
+      <span class="reveal-word">idea</span>
+      <span class="reveal-word">a</span>
+      <span class="reveal-word">point</span>
+      <span class="reveal-word">of</span>
+      <span class="reveal-word">view.</span>
+      <span class="reveal-word dim">Technology</span>
+      <span class="reveal-word dim">gives</span>
+      <span class="reveal-word">it</span>
+      <span class="reveal-word">new</span>
+      <span class="reveal-word">ways</span>
+      <span class="reveal-word">to</span>
+      <span class="reveal-word">exist.</span>
+      <span class="reveal-word dim">I</span>
+      <span class="reveal-word dim">work</span>
+      <span class="reveal-word">where</span>
+      <span class="reveal-word">the</span>
+      <span class="reveal-word">two</span>
+      <span class="reveal-word">meet.</span>
+    </p>
+  </div>
+</div>
+
+<section class="section" id="experience">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-num">01 — Experience</div>
+      <h2>From making<br>to <em>leading.</em></h2>
+    </div>
+    <p class="section-intro">A career that started in hands-on visual design and now extends into AI innovation, creative systems and workflow design.</p>
+  </div>
+
+  <div class="timeline">
+    <article class="job current reveal open">
+      <div class="job-date">May 2026 — Present</div>
+      <div class="job-main">
+        <h3>AI Innovation Lead <span class="current-badge">Now</span></h3>
+        <div class="job-role">/Almanac · Delhi</div>
+        <div class="job-details"><div><p>Leading AI innovation for creative workflows by researching emerging AI tools, evaluating their practical applications and building systems that improve how creative teams work.</p><ul>
+          <li>Develops AI-supported workflows that simplify and accelerate creative production.</li>
+          <li>Researches and curates toolkits across Claude, ChatGPT, Codex, Claude Code and Gemini.</li>
+          <li>Designs UI/UX for internal tools and AI-powered creative systems.</li>
+          <li>Built the Da Vinci AI Video Editor App as an AI-supported video editing system for creative workflows.</li>
+        </ul></div></div>
+      </div>
+      <button class="job-toggle interactive" type="button" aria-expanded="true" aria-label="Hide AI Innovation Lead details">+</button>
+    </article>
+
+    <article class="job reveal">
+      <div class="job-date">Nov 2025 — Current*</div>
+      <div class="job-main">
+        <h3>Brand Talk Communications</h3>
+        <div class="job-role">Sr. Graphic Designer</div>
+        <div class="job-details"><div><ul>
+          <li>Developed design specifications to communicate creative intent to clients and target audiences.</li>
+          <li>Created brand-focused visual creatives, videos, posters and digital assets.</li>
+          <li>Designed marketing strategies and visual decks for social media engagement.</li>
+          <li>Worked across brands including Golden Grain, Flying Machine, Supr Water, Royal China, Unico Restaurant and Shangri-La Wellness.</li>
+        </ul></div></div>
+      </div>
+      <button class="job-toggle interactive" type="button" aria-expanded="false" aria-label="Show Brand Talk Sr. Graphic Designer details">+</button>
+    </article>
+
+    <article class="job reveal">
+      <div class="job-date">Nov 2024 — Current*</div>
+      <div class="job-main">
+        <h3>Brand Talk Communications</h3>
+        <div class="job-role">Graphic Designer</div>
+        <div class="job-details"><div><ul>
+          <li>Created design specifications, visual creatives and layouts for product graphics, marketing collateral and websites.</li>
+          <li>Produced videos, posters and digital assets using industry-standard software.</li>
+          <li>Built marketing strategies and visual decks to support client social media engagement.</li>
+        </ul></div></div>
+      </div>
+      <button class="job-toggle interactive" type="button" aria-expanded="false" aria-label="Show Brand Talk Graphic Designer details">+</button>
+    </article>
+
+    <article class="job reveal">
+      <div class="job-date">Jun 2024 — Oct 2024</div>
+      <div class="job-main">
+        <h3>PR Pundit Havas Red</h3>
+        <div class="job-role">Jr. Graphic Designer</div>
+        <div class="job-details"><div><ul>
+          <li>Created designs and layouts for product graphics, company collateral and websites.</li>
+          <li>Produced videos, posters and marketing decks.</li>
+          <li>Worked within the design language of brands including Le Creuset, Paula’s Choice, Tangle Teezer, Scindia Boy’s School, Harley Davidson Financial Services, PR Pundit Havas Red and JNIL.</li>
+        </ul></div></div>
+      </div>
+      <button class="job-toggle interactive" type="button" aria-expanded="false" aria-label="Show PR Pundit Junior Designer details">+</button>
+    </article>
+
+    <article class="job reveal">
+      <div class="job-date">Apr 2024 — Jun 2024</div>
+      <div class="job-main">
+        <h3>PR Pundit Havas Red</h3>
+        <div class="job-role">Graphic Design Intern</div>
+        <div class="job-details"><div><ul>
+          <li>Drafted design briefs communicating creative direction to clients and audiences.</li>
+          <li>Designed audience-focused visuals and layouts for product graphics, marketing materials and web interfaces.</li>
+        </ul></div></div>
+      </div>
+      <button class="job-toggle interactive" type="button" aria-expanded="false" aria-label="Show PR Pundit Internship details">+</button>
+    </article>
+
+    <article class="job reveal">
+      <div class="job-date">Dec 2023 — Mar 2024</div>
+      <div class="job-main">
+        <h3>DirectorIn</h3>
+        <div class="job-role">Graphic Design Intern</div>
+        <div class="job-details"><div><ul>
+          <li>Created design specifications, visual designs and layouts for product graphics, company collateral and websites.</li>
+          <li>Created marketing campaigns for a restaurant chain in Bangalore.</li>
+        </ul></div></div>
+      </div>
+      <button class="job-toggle interactive" type="button" aria-expanded="false" aria-label="Show DirectorIn Internship details">+</button>
+    </article>
+  </div>
+  <p style="margin-top:18px;color:var(--muted);font-size:.78rem;line-height:1.5">*Brand Talk timelines reflect the latest supplied résumé.</p>
+</section>
+
+<section class="section" id="qualifications">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-num">02 — Education / Qualifications</div>
+      <h2>Craft first.<br><em>Tools evolve.</em></h2>
+    </div>
+    <p class="section-intro">My foundation comes from communication, design and visual effects. The toolkit around it now extends into AI research, product thinking and creative workflow design.</p>
+  </div>
+
+  <div class="learning-stage">
+    <div class="education">
+      <article class="edu-card reveal interactive">
+        <div class="edu-date">2022 — 2024</div>
+        <h3>Maya Academy of Advanced Cinematics</h3>
+        <p>ADVFX+ — training in advanced visual effects and creative production.</p>
+      </article>
+      <article class="edu-card reveal interactive">
+        <div class="edu-date">2019 — 2022</div>
+        <h3>Trinity Institute of Professional Studies</h3>
+        <p>BA (Journalism &amp; Mass Communication), GGSIPU.</p>
+      </article>
+      <article class="edu-card reveal interactive">
+        <div class="edu-date">2019</div>
+        <h3>Montfort Sr. Sec. School</h3>
+        <p>Class XII — Commerce with Mathematics.</p>
+      </article>
+    </div>
+
+    <aside class="tool-lab reveal">
+      <h3>AI and creative toolkit</h3>
+      <p>A working stack for research, interface design, creative production and the AI-supported systems I build for editors and teams.</p>
+      <div class="tool-orbit" aria-label="Tools and capabilities">
+        <div class="orbit-line" aria-hidden="true"></div>
+        <div class="tool-node interactive">Claude<small>Research · Workflows</small></div>
+        <div class="tool-node interactive">ChatGPT<small>Research · Prototyping</small></div>
+        <div class="tool-node interactive">Codex<small>Product building</small></div>
+        <div class="tool-node interactive">Claude Code<small>Development</small></div>
+        <div class="tool-node interactive">Gemini<small>Multimodal AI</small></div>
+        <div class="tool-node interactive">Adobe Creative Cloud<small>Design · Motion · Edit</small></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="work">
+  <div class="work-intro">
+    <div class="section-head reveal" style="margin-bottom:0">
+      <div>
+        <div class="section-num">03 — Selected Work</div>
+        <h2>Scroll through<br>the <em>evidence.</em></h2>
+      </div>
+      <p class="section-intro">Three focused portfolios: Creative Systems, Motion &amp; AI and Video Portfolio. I also build AI-supported systems and workflows for video editors and creative teams.</p>
+    </div>
+  </div>
+
+  <div class="work-shell" id="work-shell">
+    <div class="work-sticky">
+      <div class="work-track" id="work-track">
+        <article class="project static-project interactive" tabindex="0" aria-label="Creative Systems gallery" aria-roledescription="carousel">
+          <div class="project-visual">
+            <div class="project-gallery" data-gallery>
+              <figure class="project-slide project-cover active" data-label="Cover" aria-hidden="false"></figure>
+              <figure class="project-slide" data-label="29th"><img class="project-media" data-src="assets/Creative%20Systems/29th.png" alt="29th static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="Artboard 2"><img class="project-media" data-src="assets/Creative%20Systems/Artboard%202.png" alt="Artboard 2 static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="BlinkIt Story"><img class="project-media" data-src="assets/Creative%20Systems/BlinkIt%20Story%20v2.png" alt="BlinkIt Story static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="Cover"><img class="project-media" data-src="assets/Creative%20Systems/Cover.png" alt="Selected cover artwork" decoding="async"></figure>
+              <figure class="project-slide" data-label="Crown Story"><img class="project-media" data-src="assets/Creative%20Systems/Crown%20Story.png" alt="Crown Story static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="Ganesh Chaturthi"><img class="project-media" data-src="assets/Creative%20Systems/Ganesh%20Chaturthi%20v2.png" alt="Ganesh Chaturthi static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="Hiring"><img class="project-media" data-src="assets/Creative%20Systems/Hiring%20Cover%20v2.png" alt="Hiring static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="Kasaya Earth Day"><img class="project-media" data-src="assets/Creative%20Systems/Kasaya%20Earth%20Day.png" alt="Kasaya Earth Day static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="Maldives"><img class="project-media" data-src="assets/Creative%20Systems/Maldives%20Post.png" alt="Maldives static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="New Year Wish"><img class="project-media" data-src="assets/Creative%20Systems/NY%20Wish%20v2.png" alt="New Year Wish static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="Nykaa Grid"><img class="project-media" data-src="assets/Creative%20Systems/Nykaa%20Grid.png" alt="Nykaa grid artwork" decoding="async"></figure>
+              <figure class="project-slide" data-label="Nykaaland Carousel"><img class="project-media" data-src="assets/Creative%20Systems/Nykaaland-Carousel.png" alt="Nykaaland carousel artwork" decoding="async"></figure>
+              <figure class="project-slide" data-label="Rectangle Study"><img class="project-media" data-src="assets/Creative%20Systems/Rectangle%201%20copy%2032.png" alt="Rectangle 1 copy 32 static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="Sale Creative"><img class="project-media" data-src="assets/Creative%20Systems/Sale%20Creative.png" alt="Sale static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="ST Trend Story"><img class="project-media" data-src="assets/Creative%20Systems/ST%20Trend%20Story.png" alt="ST Trend Story static creative" decoding="async"></figure>
+              <figure class="project-slide" data-label="Story 1"><img class="project-media" data-src="assets/Creative%20Systems/Story%201.png" alt="Story 1 static creative" decoding="async"></figure>
+            </div>
+            <div class="project-grid"></div>
+          </div>
+          <div class="project-content">
+            <div class="project-top"><span class="project-index">Work 01</span><span class="project-state" data-gallery-status aria-live="polite">1 / 17 · Cover</span></div>
+            <div class="project-bottom"><h3>Creative<br><em>Systems</em></h3><p>A personally curated selection of static creative work.</p></div>
+          </div>
+          <div class="gallery-controls"><button class="gallery-button interactive" type="button" data-gallery-prev aria-label="Previous Creative Systems item">←</button><button class="gallery-button interactive" type="button" data-gallery-next aria-label="Next Creative Systems item">→</button></div>
+        </article>
+        <article class="project video-project interactive" tabindex="0" aria-label="Motion and AI gallery" aria-roledescription="carousel">
+          <div class="project-visual">
+            <div class="project-gallery" data-gallery>
+              <figure class="project-slide project-cover active" data-label="Cover" aria-hidden="false"></figure>
+              <figure class="project-slide" data-label="AI Reel"><video class="project-media" data-src="assets/Motion%20%26%20AI/AI%20Reel.mp4" aria-label="AI Reel" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="Anticipation Reel"><video class="project-media" data-src="assets/Motion%20%26%20AI/Anticipation%20Reel.mp4" aria-label="Anticipation Reel" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="Blaq Teaser"><video class="project-media" data-src="assets/Motion%20%26%20AI/blaq%20teaser.mp4" aria-label="Blaq teaser" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="Discipline Reel"><video class="project-media" data-src="assets/Motion%20%26%20AI/Discipline%20Reel%20v2.mp4" aria-label="Discipline Reel" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="Founders Reel"><video class="project-media" data-src="assets/Motion%20%26%20AI/Founders%20Reel%20v8.mp4" aria-label="Founders Reel" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="GIF 2"><video class="project-media" data-src="assets/Motion%20%26%20AI/GIF%202%20v3.mp4" aria-label="GIF 2 motion work" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="GIF FM"><video class="project-media" data-src="assets/Motion%20%26%20AI/GIF%20FM%20v2.mp4" aria-label="GIF FM motion work" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="Main Video"><video class="project-media" data-src="assets/Motion%20%26%20AI/Main%20Video.mp4" aria-label="Main Video" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="Shoe Reel 2"><video class="project-media" data-src="assets/Motion%20%26%20AI/Shoe%20Reel%202.mp4" aria-label="Shoe Reel 2" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="Shoe Reel"><video class="project-media" data-src="assets/Motion%20%26%20AI/Shoe%20Reel.mp4" aria-label="Shoe Reel" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="Snow Reel"><video class="project-media" data-src="assets/Motion%20%26%20AI/Snow%20Reel.mp4" aria-label="Snow Reel" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="Training Club Reel"><video class="project-media" data-src="assets/Motion%20%26%20AI/Training%20Club%20Reel.mp4" aria-label="Training Club Reel" controls muted loop playsinline preload="none"></video></figure>
+              <figure class="project-slide" data-label="Trend Reel"><video class="project-media" data-src="assets/Motion%20%26%20AI/Trend%20Reel%202v3.mp4" aria-label="Trend Reel" controls muted loop playsinline preload="none"></video></figure>
+            </div>
+            <div class="project-grid"></div>
+          </div>
+          <div class="project-content">
+            <div class="project-top"><span class="project-index">Work 02</span><span class="project-state" data-gallery-status aria-live="polite">1 / 14 · Cover</span></div>
+            <div class="project-bottom"><h3>Motion &amp;<br><em>AI</em></h3><p>Edited reels, motion studies and AI-supported creative production.</p></div>
+          </div>
+          <div class="gallery-controls"><button class="gallery-button interactive" type="button" data-gallery-prev aria-label="Previous Motion and AI item">←</button><button class="gallery-button interactive" type="button" data-gallery-next aria-label="Next Motion and AI item">→</button></div>
+        </article>
+        <article class="project video-project interactive" tabindex="0" aria-label="Video Portfolio gallery" aria-roledescription="carousel">
+          <div class="project-visual">
+            <div class="project-gallery" data-gallery>
+              <figure class="project-slide project-cover active" data-label="Cover" aria-hidden="false"></figure>
+              <figure class="project-slide" data-label="DNA"><video class="project-media" data-src="assets/Video%20Portfolio/DNA.mp4" aria-label="DNA video portfolio film" controls muted loop playsinline preload="none"></video></figure>
+            </div>
+            <div class="project-grid"></div>
+          </div>
+          <div class="project-content">
+            <div class="project-top"><span class="project-index">Work 03</span><span class="project-state" data-gallery-status aria-live="polite">1 / 2 · Cover</span></div>
+            <div class="project-bottom"><h3>Video<br><em>Portfolio</em></h3><p>A focused long-form video portfolio selection.</p></div>
+          </div>
+          <div class="gallery-controls"><button class="gallery-button interactive" type="button" data-gallery-prev aria-label="Previous Video Portfolio item">←</button><button class="gallery-button interactive" type="button" data-gallery-next aria-label="Next Video Portfolio item">→</button></div>
+        </article>
+      </div>
+    </div>
+  </div>
+  <p class="work-note">Use the arrow controls, keyboard arrows or a horizontal swipe to browse each portfolio.</p>
+</section>
+
+</main>
+
+<footer id="thank-you">
+  <div class="contact-wrap reveal">
+    <div class="thanks-kicker">04 — You made it all the way down.</div>
+    <h2 class="thankyou">Thanks for<br>giving my work<br>your <em>time.</em></h2>
+    <p class="contact-copy">If the way I think, design and work with AI feels useful to what you’re building, the simplest next step is a conversation.</p>
+    <div class="contact-links">
+      <a class="contact-link interactive" href="mailto:abhimmanyukaushik@gmail.com">abhimmanyukaushik@gmail.com</a>
+      <a class="contact-link interactive" href="tel:+919266143555">(+91) 9266143555</a>
+      <a class="contact-link interactive" href="https://www.linkedin.com/in/abhimmanyu-kaushik" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+    </div>
+    <div class="footer-note">Abhimmanyu Kaushik — Creative Technologist · AI Innovation Lead</div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // custom cursor
+  const dot = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  let mouseX = innerWidth/2, mouseY = innerHeight/2, ringX = mouseX, ringY = mouseY;
+  window.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    dot.style.left = mouseX + 'px'; dot.style.top = mouseY + 'px';
+  });
+  function animateRing(){
+    ringX += (mouseX-ringX)*0.15; ringY += (mouseY-ringY)*0.15;
+    ring.style.left = ringX+'px'; ring.style.top = ringY+'px';
+    requestAnimationFrame(animateRing);
+  }
+  if(!reduced && matchMedia('(pointer:fine)').matches) animateRing();
+  document.querySelectorAll('.interactive,a,button,[tabindex]').forEach(el => {
+    el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-hover'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-hover'));
+  });
+
+  // living hero blob — original physics preserved
+  const canvas = document.getElementById('blob-canvas');
+  const ctx = canvas.getContext('2d');
+  let W,H,targetX,targetY,blobX,blobY,velX=0,velY=0,lastMove=Date.now(),idleAngle=0;
+  function paintStaticBlob(){
+    ctx.clearRect(0,0,W,H);
+    const x=W*.7,y=H*.4,r=Math.max(W,H)*.42;
+    const gradient=ctx.createRadialGradient(x,y,0,x,y,r);
+    gradient.addColorStop(0,'rgba(124,58,237,0.32)');
+    gradient.addColorStop(.5,'rgba(255,107,53,0.14)');
+    gradient.addColorStop(1,'rgba(13,13,16,0)');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
+  }
+  function resize(){
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.offsetWidth; H = canvas.offsetHeight;
+    canvas.width = W*ratio; canvas.height = H*ratio;
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    if(targetX == null){targetX=W*.7;targetY=H*.4;blobX=targetX;blobY=targetY;}
+    if(reduced) paintStaticBlob();
+  }
+  addEventListener('resize',resize); resize();
+  addEventListener('mousemove',e=>{
+    const r=canvas.getBoundingClientRect(); targetX=e.clientX-r.left; targetY=e.clientY-r.top; lastMove=Date.now();
+  });
+  let blobFrame;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    if(Date.now()-lastMove>2600){
+      idleAngle += .004;
+      targetX = W*.67 + Math.cos(idleAngle)*W*.11;
+      targetY = H*.42 + Math.sin(idleAngle*.8)*H*.10;
+    }
+    const dx=targetX-blobX,dy=targetY-blobY,stiffness=.02,damping=.90;
+    velX=(velX+dx*stiffness)*damping; velY=(velY+dy*stiffness)*damping;
+    blobX+=velX; blobY+=velY;
+    const r=Math.max(W,H)*.42;
+    let grad=ctx.createRadialGradient(blobX,blobY,0,blobX,blobY,r);
+    grad.addColorStop(0,'rgba(124,58,237,0.32)'); grad.addColorStop(.5,'rgba(255,107,53,0.14)'); grad.addColorStop(1,'rgba(13,13,16,0)');
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    const r2=r*.5;
+    grad=ctx.createRadialGradient(blobX-velX*4,blobY-velY*4,0,blobX-velX*4,blobY-velY*4,r2);
+    grad.addColorStop(0,'rgba(255,107,53,0.12)');grad.addColorStop(1,'rgba(13,13,16,0)');
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    blobFrame=requestAnimationFrame(draw);
+  }
+  if(!reduced) draw();
+  else paintStaticBlob();
+  document.addEventListener('visibilitychange',()=>{
+    if(reduced) return;
+    if(document.hidden) cancelAnimationFrame(blobFrame);
+    else draw();
+  });
+
+  // reveal observer
+  const observer = new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{if(entry.isIntersecting) entry.target.classList.add('on')});
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+  // manifesto word reveal
+  const words=[...document.querySelectorAll('.reveal-word')];
+  function manifestoReveal(){
+    const manifesto=document.querySelector('.manifesto');
+    const rect=manifesto.getBoundingClientRect();
+    const progress=Math.max(0,Math.min(1,(innerHeight*.82-rect.top)/(rect.height*.72)));
+    const count=Math.ceil(progress*words.length);
+    words.forEach((w,i)=>w.classList.toggle('on',i<count));
+  }
+
+  // qualification card illumination
+  document.querySelectorAll('.edu-card').forEach(card=>{
+    card.addEventListener('mousemove',e=>{
+      const r=card.getBoundingClientRect(); card.style.setProperty('--x',`${e.clientX-r.left}px`);card.style.setProperty('--y',`${e.clientY-r.top}px`);
+    });
+  });
+
+  // timeline accordions
+  document.querySelectorAll('.job').forEach((job,index)=>{
+    const details=job.querySelector('.job-details');
+    const toggleButton=job.querySelector('.job-toggle');
+    const detailsId=`job-details-${index+1}`;
+    const initiallyOpen=job.classList.contains('open');
+    const titleCopy=job.querySelector('h3').cloneNode(true);
+    titleCopy.querySelector('.current-badge')?.remove();
+    const jobName=titleCopy.textContent.trim();
+    details.id=detailsId;
+    toggleButton.setAttribute('aria-controls',detailsId);
+    toggleButton.setAttribute('aria-expanded',initiallyOpen?'true':'false');
+    details.setAttribute('aria-hidden',initiallyOpen?'false':'true');
+    const toggle=()=>{const open=job.classList.toggle('open');toggleButton.setAttribute('aria-expanded',open?'true':'false');toggleButton.setAttribute('aria-label',`${open?'Hide':'Show'} ${jobName} details`);details.setAttribute('aria-hidden',open?'false':'true');};
+    toggleButton.addEventListener('click',e=>{e.stopPropagation();toggle()});
+    job.addEventListener('click',e=>{if(!e.target.closest('button'))toggle()});
+  });
+
+  // curated work galleries — videos load only when their slide is visible
+  document.querySelectorAll('[data-gallery]').forEach(gallery=>{
+    const project=gallery.closest('.project');
+    const slides=[...gallery.querySelectorAll('.project-slide')];
+    const status=project.querySelector('[data-gallery-status]');
+    let current=0,visible=false;
+    const isProjectInView=()=>{const rect=project.getBoundingClientRect();return rect.bottom>0&&rect.top<innerHeight&&rect.right>0&&rect.left<innerWidth;};
+
+    function show(next){
+      current=(next+slides.length)%slides.length;
+      const mediaSlide=!slides[current].classList.contains('project-cover');
+      project.classList.toggle('is-media-slide',mediaSlide);
+      if(!mediaSlide) project.style.removeProperty('--media-aspect');
+      slides.forEach((slide,index)=>{
+        const active=index===current;
+        slide.classList.toggle('active',active);
+        slide.setAttribute('aria-hidden',active?'false':'true');
+        const image=slide.querySelector('img');
+        if(image&&active){
+          if(!image.src&&image.dataset.src) image.src=image.dataset.src;
+          const applyImageAspect=()=>{
+            if(!image.naturalWidth||!image.naturalHeight) return;
+            project.style.setProperty('--media-aspect',(image.naturalWidth/image.naturalHeight).toFixed(4));
+            layoutWork();
+          };
+          if(image.complete) applyImageAspect();
+          else image.addEventListener('load',applyImageAspect,{once:true});
+        }
+        const video=slide.querySelector('video');
+        if(!video) return;
+        video.tabIndex=active?0:-1;
+        if(active&&(visible||isProjectInView())){
+          const applyAspect=()=>{
+            if(!video.videoWidth||!video.videoHeight) return;
+            project.style.setProperty('--media-aspect',(video.videoWidth/video.videoHeight).toFixed(4));
+            layoutWork();
+          };
+          if(!video.src){
+            video.autoplay=true;
+            video.muted=true;
+            video.src=video.dataset.src;
+            video.addEventListener('loadedmetadata',applyAspect,{once:true});
+            video.load();
+          }else applyAspect();
+          if(!reduced) video.play().catch(()=>{});
+        }else video.pause();
+      });
+      status.textContent=`${current+1} / ${slides.length} · ${slides[current].dataset.label}`;
+      requestAnimationFrame(layoutWork);
+    }
+
+    project.querySelector('[data-gallery-prev]').addEventListener('click',()=>show(current-1));
+    project.querySelector('[data-gallery-next]').addEventListener('click',()=>show(current+1));
+    let touchStartX=0;
+    gallery.addEventListener('touchstart',event=>{touchStartX=event.changedTouches[0].clientX},{passive:true});
+    gallery.addEventListener('touchend',event=>{
+      const distance=event.changedTouches[0].clientX-touchStartX;
+      if(Math.abs(distance)>45) show(current+(distance<0?1:-1));
+    },{passive:true});
+    project.addEventListener('keydown',event=>{
+      if(event.target!==project) return;
+      if(event.key==='ArrowLeft'){event.preventDefault();show(current-1);}
+      if(event.key==='ArrowRight'){event.preventDefault();show(current+1);}
+    });
+    new IntersectionObserver(entries=>{
+      visible=entries[0].isIntersecting;
+      show(current);
+    },{threshold:.25}).observe(project);
+    show(0);
+  });
+
+  // horizontal work scroll
+  const shell=document.getElementById('work-shell'),track=document.getElementById('work-track');
+  function layoutWork(){
+    if(innerWidth<=640){shell.style.height='auto';track.style.transform='none';return;}
+    const maxShift=Math.max(0,track.scrollWidth-innerWidth);
+    shell.style.height=`${Math.max(innerHeight*2.4,innerHeight+maxShift+innerHeight*.35)}px`;
+    workScroll();
+  }
+  function workScroll(){
+    if(innerWidth<=640){track.style.transform='none';return;}
+    const rect=shell.getBoundingClientRect();
+    const available=shell.offsetHeight-innerHeight;
+    const progress=available>0 ? Math.max(0,Math.min(1,-rect.top/available)) : 0;
+    const maxShift=Math.max(0,track.scrollWidth-innerWidth);
+    track.style.transform=`translate3d(${-progress*maxShift}px,0,0)`;
+  }
+
+  function onScroll(){manifestoReveal();workScroll();}
+  addEventListener('scroll',onScroll,{passive:true});
+  addEventListener('resize',layoutWork);
+  addEventListener('load',layoutWork,{once:true});
+  layoutWork();onScroll();
+})();
+</script>
+</body>
+</html>
